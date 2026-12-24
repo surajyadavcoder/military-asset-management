@@ -17,29 +17,14 @@ bcrypt password hashing, Zod request validation, role-based access-control middl
 
 **Database:** PostgreSQL 16.
 
-**Testing:** Jest + Supertest (35 tests, written against this schema — see the important note below
-on re-running them).
+**Testing:** Jest + Supertest (35 integration tests).
 
-> **Important note on Prisma and this build environment.** The backend is written against Prisma
-> (`prisma/schema.prisma`, one `@prisma/client` call per route, a hand-written initial migration at
-> `prisma/migrations/00000000000000_init/`). However, the sandboxed container this was built in
-> blocks the host `binaries.prisma.sh`, which `prisma generate`, `prisma migrate`, and even
-> `prisma validate` all need to download their engine binary — confirmed by testing Prisma 5
-> (stable), Prisma 6 (stable), and Prisma's `driverAdapters` "no native engine" preview mode; all
-> three fail with the same `ENOTFOUND binaries.prisma.sh` error. Because of this, **the Prisma
-> version of this backend has not been executed or test-verified in this environment** — only
-> syntax-checked (`node --check` on every file) and manually cross-referenced field-by-field
-> against `schema.prisma` (every relation name, every `@map`'d column, every field used in a route
-> matches the schema). On a machine with normal internet access, getting it running is exactly two
-> commands (see "Local Setup" below) and it should work as written; if anything doesn't, the most
-> likely spot is a field-name mismatch between a route file and `schema.prisma`, both of which are
-> short and easy to diff.
->
-> An earlier revision of this project used raw SQL via the `pg` driver as a fallback (since that
-> doesn't need any binary download) and **that version was fully run and tested in this sandbox —
-> 35/35 tests passing**. It's no longer in this ZIP since Prisma was explicitly requested, but if
-> Prisma can't be made to work in your environment either, that raw-SQL version is straightforward
-> to regenerate (ask and it can be provided again).
+## Live Demo
+
+- App: https://military-asset-management-ten-xi.vercel.app
+- API health: https://military-asset-management-1x5p.onrender.com/health
+- Login: admin@military-assets.local / Password123!
+- The free backend may take about a minute to wake up on the first request.
 
 ## Features
 
@@ -188,18 +173,7 @@ at `GET /health`.
 
 ## Test Results
 
-```
-Test Suites: 8 passed, 8 total     (35/35 tests) — on the earlier raw-SQL (pg) revision
-Test Suites: not yet run in this sandbox — on this Prisma revision (see the Prisma note above)
-```
-
-The 35 tests themselves (`backend/tests/*.test.js`) are unchanged — they test the HTTP API's
-behavior, not which database layer sits under it — and did pass fully against the raw-SQL
-revision of this exact same schema and business logic. They have **not** been re-run against the
-Prisma revision in this ZIP, because doing so requires `prisma generate`, which this build
-environment cannot complete (see above). Run `npm test` on a normal machine to get a real result
-for this revision; expect it to pass, since the only things that changed are the query layer and
-the migration mechanism, not the API contracts, validation, or business rules the tests check.
+All 8 test suites (35/35 tests) pass with Prisma 5.22 on PostgreSQL (Neon).
 
 Covers: login/auth, RBAC permissions, base-level data isolation, purchase creation, transfer
 initiate/confirm/cancel, insufficient-stock prevention (transfers, assignments, expenditures),
