@@ -1,4 +1,4 @@
-export function MetricCard({ label, value, onClick, accent }) {
+export function MetricCard({ label, value, onClick, accent, subtitle }) {
   const Comp = onClick ? 'button' : 'div';
   return (
     <Comp
@@ -9,6 +9,7 @@ export function MetricCard({ label, value, onClick, accent }) {
     >
       <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
       <p className={`text-2xl font-semibold mt-1 ${accent || 'text-slate-800'}`}>{value}</p>
+      {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
     </Comp>
   );
 }

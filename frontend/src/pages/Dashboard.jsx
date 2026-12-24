@@ -98,7 +98,11 @@ export default function Dashboard() {
             <MetricCard label="Total Purchases" value={summary.totalPurchases} />
             <MetricCard label="Transfer In" value={summary.transferIn} accent="text-green-700" />
             <MetricCard label="Transfer Out" value={summary.transferOut} accent="text-amber-700" />
-            <MetricCard label="Assigned Assets" value={summary.assignedOutstanding} />
+            <MetricCard
+              label="Assigned Assets"
+              value={summary.assignedOutstanding}
+              subtitle={`${summary.assignedDelta >= 0 ? '+' : ''}${summary.assignedDelta} this period`}
+            />
             <MetricCard label="Expended Assets" value={summary.totalExpended} accent="text-red-700" />
           </div>
 

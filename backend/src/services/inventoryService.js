@@ -185,6 +185,15 @@ async function dashboardSummary({ startDate, endDate, baseIds, equipmentTypeId }
   let assignedOutstanding = 0;
   for (const row of closingMap.values()) assignedOutstanding += Number(row.assigned_outstanding);
 
+  // Assigned outstanding at the *start* of the period, so the UI can show how much
+  // changed during the period itself (new assignments minus returns), rather than
+  // only the all-time outstanding total. This is what the Closing Balance formula
+  // actually subtracts for this period:
+  //   Closing = Opening + Net Movement - assignedDelta - Expended
+  let assignedOutstandingAtStart = 0;
+  for (const row of openingMap.values()) assignedOutstandingAtStart += Number(row.assigned_outstanding);
+  const assignedDelta = assignedOutstanding - assignedOutstandingAtStart;
+
   return {
     startDate,
     endDate,
@@ -195,6 +204,7 @@ async function dashboardSummary({ startDate, endDate, baseIds, equipmentTypeId }
     transferIn,
     transferOut,
     assignedOutstanding,
+    assignedDelta,
     totalExpended,
   };
 }

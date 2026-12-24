@@ -219,7 +219,7 @@ base for BASE_COMMANDER)*, `equipmentTypeId` *(optional)*.
   "startDate": "2026-09-01", "endDate": "2026-10-20",
   "openingBalance": 0, "closingBalance": 427, "netMovement": 561,
   "totalPurchases": 561, "transferIn": 10, "transferOut": 10,
-  "assignedOutstanding": 29, "totalExpended": 105
+  "assignedOutstanding": 29, "assignedDelta": 4, "totalExpended": 105
 }
 ```
 

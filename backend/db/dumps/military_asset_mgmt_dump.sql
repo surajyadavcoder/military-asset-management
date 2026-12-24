@@ -2,7 +2,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict oCx2KlQd5vXLmmeA7hRfheOyUHCwe3GXf5QKPLjUdLBQ3gBAym3VWNFXBnhJ3gW
 
 -- Dumped from database version 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
@@ -922,8 +921,31 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: _prisma_migrations; Type: TABLE; Schema: public; Owner: -
+--
+-- This table is Prisma's own migration-bookkeeping table. It must be present
+-- and record the init migration as already applied, or `prisma migrate deploy`
+-- run against a database restored from this dump will try to re-create every
+-- table and fail with "relation already exists".
+--
+
+CREATE TABLE public._prisma_migrations (
+    id character varying(36) NOT NULL,
+    checksum character varying(64) NOT NULL,
+    finished_at timestamp with time zone,
+    migration_name character varying(255) NOT NULL,
+    logs text,
+    rolled_back_at timestamp with time zone,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    applied_steps_count integer DEFAULT 0 NOT NULL,
+    CONSTRAINT _prisma_migrations_pkey PRIMARY KEY (id)
+);
+
+INSERT INTO public._prisma_migrations (id, checksum, finished_at, migration_name, logs, rolled_back_at, started_at, applied_steps_count) VALUES
+    ('00000000-0000-0000-0000-000000000001', 'e56c5ae25bde219c7fdb65bd902c24a0edff1f7a4d5423462a606857dfad0795', now(), '00000000000000_init', NULL, NULL, now(), 1);
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oCx2KlQd5vXLmmeA7hRfheOyUHCwe3GXf5QKPLjUdLBQ3gBAym3VWNFXBnhJ3gW
 

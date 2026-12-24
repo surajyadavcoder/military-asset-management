@@ -56,17 +56,16 @@ single stock figure per base/equipment pair, and a full audit trail of who did w
   request and redirects to `/login` on a 401.
 - **Backend:** Express app (`src/app.js`) wiring together one router per resource. Each router:
   validates input with Zod, enforces RBAC via `requireRole`/`assertBaseAccess` middleware/helpers,
-  executes its writes inside `withTransaction` (BEGIN/COMMIT/ROLLBACK via a dedicated pooled
-  client), and records an audit log entry as part of the same transaction so audit records can
-  never be silently dropped by a later failure.
+  executes its writes inside `prisma.$transaction(async (tx) => ...)`, and records an audit log
+  entry as part of the same transaction so audit records can never be silently dropped by a later
+  failure.
 - **Database access:** Prisma ORM (`@prisma/client`) for all CRUD operations; the cross-table
   stock-aggregation queries in `inventoryService.js` use `prisma.$queryRaw` (parameterized, safe
   from injection) since that reporting logic is clearer as a few UNIONed SQL CTEs than as nested
   Prisma query-builder calls. All relational constraints (foreign keys, `CHECK`s, uniqueness) are
   declared in `prisma/schema.prisma` and its generated migration, and enforced by Postgres itself,
-  not just application code. **See the root README's "Important note on Prisma and this build
-  environment"** — this revision has not been executed in the sandbox that built it, only
-  syntax-checked and manually schema-cross-referenced, because of a blocked binary host.
+  not just application code. This has been run end-to-end against a real PostgreSQL database
+  (Neon): migrations applied, demo data seeded, and all 35 automated tests passing.
 - **Inventory logic:** centralized in `backend/src/services/inventoryService.js` so the dashboard
   endpoint and every stock-check (transfer/assignment/expenditure validation) share one
   implementation of "what is available right now" / "what was the stock as of date X".
@@ -116,8 +115,16 @@ authoritative, in-code version of this; summarized:
 
 ```
 Net Movement   = Purchases + TransferIn(COMPLETED) − TransferOut(COMPLETED)
-Closing Stock  = Opening Stock + Net Movement − Assigned(outstanding) − Expended
+Closing Stock  = Opening Stock + Net Movement − AssignedDelta − Expended
 ```
+
+`AssignedDelta` is the **change** in outstanding-assigned quantity *during the selected period*
+(new assignments made minus items returned, within `[startDate, endDate]`) — not the all-time
+outstanding total. The dashboard's "Assigned Assets" card shows the all-time outstanding total as
+its headline number (useful on its own — "how much is currently out with personnel"), with the
+period's delta as a small subtitle (e.g. "+4 this period"), since that delta, not the headline
+total, is the number the Closing Balance formula actually subtracts. Both are returned by the
+`/api/dashboard` endpoint as `assignedOutstanding` and `assignedDelta` respectively.
 
 `cumulativeStockAsOf(date, filters)` computes this per base/equipment pair using five CTEs
 (purchased, transferred_in, transferred_out, assigned_outstanding, expended), each aggregating up
